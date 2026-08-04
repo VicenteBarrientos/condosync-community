@@ -42,7 +42,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^3.0.84",
+    "@ai-sdk/openai": "^4.0.27",
     "@auth/prisma-adapter": "^2.11.3",
     "@neondatabase/serverless": "^1.1.0",
     "@prisma/adapter-neon": "^7.9.1",
