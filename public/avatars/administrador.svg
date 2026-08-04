@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Administrador de condominio">
+  <circle cx="64" cy="64" r="64" fill="#0D47A1"/>
+  <path fill="#FFFFFF" d="M64 24L28 48v8h72v-8L64 24zm-28 40v32h56V64H36zm8 8h12v16H44V72zm20 0h12v16H64V72zm20 0h12v16H84V72z"/>
+  <rect x="58" y="88" width="12" height="8" fill="#FFFFFF"/>
+</svg>

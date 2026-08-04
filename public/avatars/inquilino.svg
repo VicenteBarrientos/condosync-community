@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Inquilino">
+  <circle cx="64" cy="64" r="64" fill="#FB8C00"/>
+  <path fill="#FFFFFF" d="M72 36c0-4.4-3.6-8-8-8s-8 3.6-8 8v4h-8c-2.2 0-4 1.8-4 4v40c0 2.2 1.8 4 4 4h32c2.2 0 4-1.8 4-4V44c0-2.2-1.8-4-4-4h-8v-4zm-8 12c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6 2.7-6 6-6z"/>
+  <rect x="52" y="72" width="24" height="4" rx="2" fill="#FB8C00"/>
+</svg>

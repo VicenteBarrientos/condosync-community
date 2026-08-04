@@ -1,0 +1,515 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- Auth (NextAuth) ---
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model AuthRateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model User {
+  id               String       @id @default(cuid())
+  name             String?
+  email            String?      @unique
+  emailVerified    DateTime?
+  image            String?
+  phone            String? // WhatsApp del admin (remitente), formato +56912345678
+  /// URL de la firma del administrador (PNG/JPG en Blob o /uploads local).
+  firmaUrl         String?
+  /// Si true, la firma se inserta automáticamente en colillas PDF/HTML.
+  firmaAutoColilla Boolean      @default(true)
+  accounts         Account[]
+  sessions         Session[]
+  condominios      Condominio[]
+  createdAt        DateTime     @default(now())
+}
+
+// --- Dominio del negocio ---
+model Condominio {
+  id        String  @id @default(cuid())
+  nombre    String
+  direccion String
+  comuna    String
+  region    String  @default("Los Lagos")
+  esDemo    Boolean @default(false)
+
+  // Datos de pago que se muestran en los avisos a los residentes
+  banco         String?
+  tipoCuenta    String? // "Cuenta Corriente" | "Cuenta Vista" | "Cuenta RUT"
+  numeroCuenta  String?
+  nombreTitular String?
+  rutTitular    String?
+
+  // Fondo de reserva: null = sin fondo. PORCENTAJE → fondoReservaValor en basis points
+  // (1000 = 10% de la cuota base). MONTO_FIJO → el CLP por unidad vive como Coeficiente
+  // del esquema apuntado por fondoReservaEsquemaId.
+  fondoReservaModo      ModoReparto?
+  fondoReservaValor     Int?
+  fondoReservaEsquemaId String?
+  tasaMoraBasisPoints   Int          @default(103) // 1,03% mensual sobre saldo vencido
+
+  userId                  String
+  user                    User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unidades                Unidad[]
+  gastosCom               GastoComun[]
+  esquemasCoeficiente     EsquemaCoeficiente[]
+  comunicados             Comunicado[]
+  espaciosComunes         EspacioComun[]
+  votaciones              Votacion[]
+  historialConciliaciones HistorialConciliacion[]
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  importBatches           ImportBatch[]
+
+  @@index([userId])
+}
+
+model ImportBatch {
+  id                  String     @id @default(cuid())
+  condominioId        String
+  condominio          Condominio @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  origen              String     @default("IA")
+  unidades            Int        @default(0)
+  periodos            Int        @default(0)
+  partidas            Int        @default(0)
+  montoTotal          Int        @default(0)
+  fechaVencimientoDia Int?
+  estado              String     @default("PENDIENTE")
+  metadata            String?    @db.Text
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([condominioId])
+}
+
+// --- Coeficientes de prorrateo ---
+// Un condominio puede tener más de un esquema (ej. "General" y "Agua"),
+// porque no todos los gastos se reparten con el mismo %.
+model EsquemaCoeficiente {
+  id           String        @id @default(cuid())
+  nombre       String // "General", "Agua", "Fondo de Reserva"
+  modo         ModoReparto   @default(PORCENTAJE)
+  esDefault    Boolean       @default(false) // el que se usa si la partida no especifica otro
+  condominioId String
+  condominio   Condominio    @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  coeficientes Coeficiente[]
+  partidas     Partida[]
+
+  @@index([condominioId])
+}
+
+model Coeficiente {
+  id        String             @id @default(cuid())
+  esquemaId String
+  esquema   EsquemaCoeficiente @relation(fields: [esquemaId], references: [id], onDelete: Cascade)
+  unidadId  String
+  unidad    Unidad             @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  // Si modo=PORCENTAJE: millonésimas de porcentaje (4696952 = 4,696952%; 100000000 = 100%).
+  // Basis points no alcanzan: las planillas reales usan coeficientes con 6 decimales.
+  // Si modo=MONTO_FIJO: CLP por unidad.
+  valor     Int
+
+  @@unique([esquemaId, unidadId])
+}
+
+enum ModoReparto {
+  PORCENTAJE
+  MONTO_FIJO
+}
+
+// --- Gasto itemizado: el total del mes sale de sumar partidas ---
+model Partida {
+  id           String              @id @default(cuid())
+  categoria    CategoriaPartida
+  descripcion  String
+  monto        Int // CLP
+  esquemaId    String? // null = usa el esquema default del condominio
+  esquema      EsquemaCoeficiente? @relation(fields: [esquemaId], references: [id])
+  gastoComunId String
+  gastoComun   GastoComun          @relation(fields: [gastoComunId], references: [id], onDelete: Cascade)
+  comprobantes Comprobante[]
+  createdAt    DateTime            @default(now())
+
+  @@index([gastoComunId])
+}
+
+enum CategoriaPartida {
+  ADMINISTRACION // sueldos, honorarios, Previred/AFP, ACHS
+  CONSUMO // SAESA, ESSAL, gas
+  CONSERVACION // ascensor, aseo, mantención, reparaciones
+  OTROS
+}
+
+model Unidad {
+  id                      String                  @id @default(cuid())
+  numero                  String
+  piso                    Int?
+  metrosCuadrados         Float? // para prorrateo futuro; hoy el MVP usa cuota plana
+  condominioId            String
+  condominio              Condominio              @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  residente               Residente?
+  cobros                  Cobro[]
+  coeficientes            Coeficiente[]
+  comunicados             ComunicadoUnidad[]
+  solicitudes             Solicitud[]
+  reservas                Reserva[]
+  multas                  Multa[]
+  votos                   Voto[]
+  historialConciliaciones HistorialConciliacion[]
+  createdAt               DateTime                @default(now())
+
+  @@unique([condominioId, numero])
+  @@index([condominioId])
+}
+
+enum MedioEntrega {
+  IMPRESO
+  EMAIL
+  WHATSAPP
+}
+
+model Residente {
+  id                 String                 @id @default(cuid())
+  nombre             String
+  email              String?
+  telefono           String? // formato +56912345678
+  medioEntrega       MedioEntrega           @default(IMPRESO) // preferencia para colilla mensual
+  emailVerificadoEn  DateTime? // se marca cuando el residente activa su perfil vía magic link/Google/código
+  passwordHash       String? // scrypt "salt:hash"; alternativa de login sin depender del email
+  codigoAcceso       String? // código de invitación de un solo uso que genera el administrador
+  codigoAccesoExpira DateTime?
+  unidadId           String                 @unique
+  unidad             Unidad                 @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  tokensAcceso       TokenAccesoResidente[]
+  sesiones           SesionResidente[]
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+}
+
+// --- Portal de residentes: acceso sin contraseña (magic link por email) ---
+// El residente no "crea una cuenta" desde cero: reclama el registro que el administrador
+// ya cargó (con su email) verificando que es dueño de ese correo. Evita que cualquiera
+// se autoasigne a una unidad ajena.
+model TokenAccesoResidente {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  residenteId String
+  residente   Residente @relation(fields: [residenteId], references: [id], onDelete: Cascade)
+  expires     DateTime
+  usadoEn     DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([residenteId])
+}
+
+model SesionResidente {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  residenteId String
+  residente   Residente @relation(fields: [residenteId], references: [id], onDelete: Cascade)
+  expires     DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([residenteId])
+}
+
+model GastoComun {
+  id               String     @id @default(cuid())
+  mes              Int // 1-12
+  anio             Int
+  montoTotal       Int? // total del gasto del mes en CLP (opcional, para reportes)
+  descripcion      String?
+  fechaVencimiento DateTime? // para calcular morosidad
+  condominioId     String
+  condominio       Condominio @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  cobros           Cobro[]
+  partidas         Partida[]
+  createdAt        DateTime   @default(now())
+
+  @@unique([condominioId, mes, anio])
+  @@index([condominioId])
+}
+
+/**
+ * Boleta/factura subida por el administrador para respaldar una partida del gasto comun.
+ */
+model Comprobante {
+  id            String   @id @default(cuid())
+  nombreArchivo String
+  url           String
+  tamano        Int // bytes
+  partidaId     String
+  partida       Partida  @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@index([partidaId])
+}
+
+model Cobro {
+  id             String      @id @default(cuid())
+  // Desglose del total (CLP, sin decimales): monto = montoCuota + montoFondo + saldoAnterior + interes + montoMultas.
+  // Cobros anteriores a este modelo tienen el total en monto/montoCuota y el resto en 0.
+  montoCuota     Int         @default(0) // cuota base del mes (partidas × coeficiente)
+  montoFondo     Int         @default(0) // fondo de reserva
+  saldoAnterior  Int         @default(0) // arrastre de meses anteriores impagos
+  interes        Int         @default(0) // interés por mora sobre el saldo vencido
+  montoMultas    Int         @default(0) // multas pendientes incluidas en este cobro
+  monto          Int // CLP, sin decimales — total a pagar
+  estado         EstadoCobro @default(PENDIENTE)
+  fechaPago      DateTime?
+  metodoPago     String? // "MERCADOPAGO" | "WEBPAY" | "TEF"
+  referenciaPago String? // Folio o referencia de transacción bancaria
+  gastoComunId   String
+  gastoComun     GastoComun  @relation(fields: [gastoComunId], references: [id], onDelete: Cascade)
+  unidadId       String
+  unidad         Unidad      @relation(fields: [unidadId], references: [id])
+  avisos         Aviso[]
+  multas         Multa[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([gastoComunId, unidadId])
+  @@index([unidadId])
+  @@index([gastoComunId, estado])
+}
+
+// --- Multas: se registran contra una unidad y se cargan automáticamente en su
+// próximo gasto común (estado COBRADA + vínculo al Cobro que la incluyó) ---
+model Multa {
+  id        String      @id @default(cuid())
+  motivo    String
+  monto     Int // CLP
+  estado    EstadoMulta @default(PENDIENTE)
+  unidadId  String
+  unidad    Unidad      @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  cobroId   String?
+  cobro     Cobro?      @relation(fields: [cobroId], references: [id], onDelete: SetNull)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([unidadId, estado])
+}
+
+enum EstadoMulta {
+  PENDIENTE // por cobrar: se incluirá en el próximo gasto común
+  COBRADA // ya incluida en un cobro
+  ANULADA
+}
+
+model Aviso {
+  id      String      @id @default(cuid())
+  canal   CanalAviso
+  estado  EstadoAviso @default(ENVIADO)
+  mensaje String?     @db.Text // texto enviado (para referencia)
+  error   String? // mensaje de fallo del proveedor, si lo hubo
+  cobroId String
+  cobro   Cobro       @relation(fields: [cobroId], references: [id], onDelete: Cascade)
+  sentAt  DateTime    @default(now())
+
+  @@index([cobroId])
+}
+
+enum EstadoCobro {
+  PENDIENTE
+  PAGADO
+}
+
+enum CanalAviso {
+  WHATSAPP
+  EMAIL
+}
+
+enum EstadoAviso {
+  ENVIADO
+  FALLIDO
+}
+
+// --- Solicitudes: reclamos y pedidos de mantención que los residentes crean desde su portal ---
+model Solicitud {
+  id        String          @id @default(cuid())
+  titulo    String
+  detalle   String          @db.Text
+  estado    EstadoSolicitud @default(ABIERTA)
+  respuesta String?         @db.Text // respuesta/comentario del administrador
+  unidadId  String
+  unidad    Unidad          @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([unidadId])
+}
+
+enum EstadoSolicitud {
+  ABIERTA
+  EN_PROCESO
+  RESUELTA
+}
+
+// --- Espacios comunes (quincho, sala multiuso…) y sus reservas por día ---
+model EspacioComun {
+  id           String     @id @default(cuid())
+  nombre       String
+  descripcion  String?
+  condominioId String
+  condominio   Condominio @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  reservas     Reserva[]
+  createdAt    DateTime   @default(now())
+
+  @@index([condominioId])
+}
+
+model Reserva {
+  id        String        @id @default(cuid())
+  // Día completo (sin bloques horarios por ahora). @db.Date → medianoche UTC:
+  // al mostrar SIEMPRE formatear en UTC, nunca America/Santiago (corre un día hacia atrás).
+  fecha     DateTime      @db.Date
+  estado    EstadoReserva @default(PENDIENTE)
+  nota      String? // motivo/comentario del residente
+  respuesta String? // comentario del administrador al aprobar/rechazar
+  espacioId String
+  espacio   EspacioComun  @relation(fields: [espacioId], references: [id], onDelete: Cascade)
+  unidadId  String
+  unidad    Unidad        @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([espacioId, fecha])
+  @@index([unidadId])
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+// --- Votaciones de asamblea: el admin crea la pregunta, cada UNIDAD vota una vez
+// (el voto se puede cambiar mientras esté abierta). Resultados por conteo simple y
+// ponderados por coeficiente de copropiedad (esquema default), como exige la práctica chilena ---
+model Votacion {
+  id           String           @id @default(cuid())
+  titulo       String
+  descripcion  String?          @db.Text
+  estado       EstadoVotacion   @default(ABIERTA)
+  fechaCierre  DateTime? // opcional: pasada esta fecha se considera cerrada aunque nadie apriete "cerrar"
+  condominioId String
+  condominio   Condominio       @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  opciones     OpcionVotacion[]
+  votos        Voto[]
+  createdAt    DateTime         @default(now())
+
+  @@index([condominioId])
+}
+
+model OpcionVotacion {
+  id         String   @id @default(cuid())
+  texto      String
+  votacionId String
+  votacion   Votacion @relation(fields: [votacionId], references: [id], onDelete: Cascade)
+  votos      Voto[]
+
+  @@index([votacionId])
+}
+
+model Voto {
+  id         String         @id @default(cuid())
+  votacionId String
+  votacion   Votacion       @relation(fields: [votacionId], references: [id], onDelete: Cascade)
+  opcionId   String
+  opcion     OpcionVotacion @relation(fields: [opcionId], references: [id], onDelete: Cascade)
+  unidadId   String
+  unidad     Unidad         @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@unique([votacionId, unidadId])
+  @@index([opcionId])
+}
+
+enum EstadoVotacion {
+  ABIERTA
+  CERRADA
+}
+
+// --- Comunicados: avisos/novedades del administrador a uno, varios o todos los residentes ---
+model Comunicado {
+  id           String             @id @default(cuid())
+  titulo       String
+  mensaje      String             @db.Text
+  paraTodos    Boolean            @default(true)
+  condominioId String
+  condominio   Condominio         @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  unidades     ComunicadoUnidad[] // solo relevante si paraTodos = false
+  createdAt    DateTime           @default(now())
+
+  @@index([condominioId])
+}
+
+model ComunicadoUnidad {
+  id           String     @id @default(cuid())
+  comunicadoId String
+  comunicado   Comunicado @relation(fields: [comunicadoId], references: [id], onDelete: Cascade)
+  unidadId     String
+  unidad       Unidad     @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+
+  @@unique([comunicadoId, unidadId])
+  @@index([unidadId])
+}
+
+model HistorialConciliacion {
+  id           String     @id @default(cuid())
+  senderName   String
+  condominioId String
+  condominio   Condominio @relation(fields: [condominioId], references: [id], onDelete: Cascade)
+  unidadId     String
+  unidad       Unidad     @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([condominioId, senderName])
+  @@index([condominioId])
+  @@index([unidadId])
+}

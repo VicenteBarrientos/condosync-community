@@ -1,0 +1,29 @@
+name: Proponer una mejora
+description: Sugiere una capacidad o cambio de producto.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: necesidad
+    attributes:
+      label: Necesidad
+      description: Qué problema resuelve y para quién.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: No incluí información de comunidades o personas reales.
+          required: true

@@ -1,0 +1,95 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/.data/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+/tmp-colilla-preview/
+/images/colilla-qa*
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/src/generated/prisma
+
+# local generated uploads / test artifacts
+/uploads/
+/public/uploads/
+/exports/
+/screenshots/
+/recordings/
+/artifacts/
+/tmp/
+/temp/
+
+# local agent/tool scratch
+/.agents/
+/.codex/
+
+# archives and dumps
+*.zip
+*.7z
+*.rar
+*.bak
+*.old
+*.dump
+*.sql
+!prisma/migrations/**/*.sql
+
+# archivos locales no relacionados con la app
+/Edifito/
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.csv
+*.tsv
+*.ods
+/data/
+
+# reportes locales que pueden contener nombres de archivos o errores de planillas
+reporte-evaluacion-local-*.md
+reporte-evaluacion-local-*.json
+
+# salida de scripts/probar-import-real.ts (datos reales de una planilla subida a mano, nunca commitear)
+scripts/.probar-import-real.output.json
+
+mcps/
+
+# coordinación y datos operativos privados
+AGENT_HANDOFF.private.md
+docs/private/

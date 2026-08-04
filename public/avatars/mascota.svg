@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mascota">
+  <circle cx="64" cy="64" r="64" fill="#8D6E63"/>
+  <ellipse cx="64" cy="72" rx="26" ry="22" fill="#FFFFFF"/>
+  <circle cx="48" cy="52" r="10" fill="#FFFFFF"/>
+  <circle cx="80" cy="52" r="10" fill="#FFFFFF"/>
+  <circle cx="56" cy="68" r="4" fill="#8D6E63"/>
+  <circle cx="72" cy="68" r="4" fill="#8D6E63"/>
+  <ellipse cx="64" cy="76" rx="6" ry="4" fill="#8D6E63"/>
+</svg>

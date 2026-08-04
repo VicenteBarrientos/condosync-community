@@ -1,0 +1,35 @@
+{
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.vercel": true,
+    "**/coverage": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/out": true,
+    "**/uploads": true,
+    "**/exports": true,
+    "**/screenshots": true,
+    "**/recordings": true,
+    "**/artifacts": true,
+    "**/tmp": true,
+    "**/temp": true,
+    "**/.agents": true,
+    "**/.codex": true
+  },
+  "files.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/.vercel": true,
+    "**/coverage": true,
+    "**/uploads": true,
+    "**/exports": true,
+    "**/screenshots": true,
+    "**/recordings": true,
+    "**/artifacts": true,
+    "**/tmp": true,
+    "**/temp": true,
+    "**/.agents": true,
+    "**/.codex": true
+  }
+}

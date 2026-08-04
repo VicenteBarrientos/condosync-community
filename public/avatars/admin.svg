@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Administrador del sistema">
+  <circle cx="64" cy="64" r="64" fill="#1A73E8"/>
+  <path fill="#FFFFFF" d="M64 28c-8.8 0-16 7.2-16 16v6h-4c-2.2 0-4 1.8-4 4v34c0 2.2 1.8 4 4 4h40c2.2 0 4-1.8 4-4V54c0-2.2-1.8-4-4-4h-4v-6c0-8.8-7.2-16-16-16zm0 8c4.4 0 8 3.6 8 8v6H56v-6c0-4.4 3.6-8 8-8z"/>
+  <circle cx="64" cy="72" r="8" fill="#1A73E8"/>
+</svg>

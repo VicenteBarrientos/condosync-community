@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Sol">
+  <circle cx="64" cy="64" r="64" fill="#FF9800"/>
+  <circle cx="64" cy="64" r="18" fill="#FFFFFF"/>
+  <g fill="#FFFFFF">
+    <rect x="60" y="30" width="8" height="14" rx="4"/>
+    <rect x="60" y="84" width="8" height="14" rx="4"/>
+    <rect x="30" y="60" width="14" height="8" rx="4"/>
+    <rect x="84" y="60" width="14" height="8" rx="4"/>
+    <rect x="41" y="41" width="8" height="14" rx="4" transform="rotate(-45 45 48)"/>
+    <rect x="79" y="41" width="8" height="14" rx="4" transform="rotate(45 83 48)"/>
+    <rect x="41" y="73" width="8" height="14" rx="4" transform="rotate(45 45 80)"/>
+    <rect x="79" y="73" width="8" height="14" rx="4" transform="rotate(-45 83 80)"/>
+  </g>
+</svg>

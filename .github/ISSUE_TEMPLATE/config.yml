@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reporte privado de seguridad
+    url: https://github.com/VicenteBarrientos/condosync-community/security/advisories/new
+    about: No publiques vulnerabilidades ni datos sensibles en un issue.

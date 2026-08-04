@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "description": "Avatares de perfil estilo Chrome para CondoSync",
+  "basePath": "/avatars",
+  "roles": {
+    "admin": { "file": "admin.svg", "label": "Administrador del sistema", "color": "#1A73E8" },
+    "administrador": { "file": "administrador.svg", "label": "Administrador de condominio", "color": "#0D47A1" },
+    "propietario": { "file": "propietario.svg", "label": "Propietario", "color": "#34A853" },
+    "residente": { "file": "residente.svg", "label": "Residente", "color": "#00ACC1" },
+    "inquilino": { "file": "inquilino.svg", "label": "Inquilino", "color": "#FB8C00" },
+    "junta": { "file": "junta.svg", "label": "Junta directiva", "color": "#7B1FA2" },
+    "conserje": { "file": "conserje.svg", "label": "Conserje", "color": "#F9A825" },
+    "proveedor": { "file": "proveedor.svg", "label": "Proveedor", "color": "#5F6368" },
+    "vigilante": { "file": "vigilante.svg", "label": "Vigilante", "color": "#D32F2F" },
+    "default": { "file": "default.svg", "label": "Usuario", "color": "#9AA0A6" }
+  },
+  "selectable": [
+    { "id": "propietario", "label": "Casa", "file": "propietario.svg", "color": "#34A853" },
+    { "id": "residente", "label": "Persona", "file": "residente.svg", "color": "#00ACC1" },
+    { "id": "administrador", "label": "Edificio", "file": "administrador.svg", "color": "#0D47A1" },
+    { "id": "junta", "label": "Junta", "file": "junta.svg", "color": "#7B1FA2" },
+    { "id": "conserje", "label": "Conserje", "file": "conserje.svg", "color": "#F9A825" },
+    { "id": "inquilino", "label": "Llave", "file": "inquilino.svg", "color": "#FB8C00" },
+    { "id": "proveedor", "label": "Herramientas", "file": "proveedor.svg", "color": "#5F6368" },
+    { "id": "vigilante", "label": "Vigilancia", "file": "vigilante.svg", "color": "#D32F2F" },
+    { "id": "estrella", "label": "Estrella", "file": "estrella.svg", "color": "#FDD835" },
+    { "id": "corazon", "label": "Corazón", "file": "corazon.svg", "color": "#E53935" },
+    { "id": "sol", "label": "Sol", "file": "sol.svg", "color": "#FF9800" },
+    { "id": "luna", "label": "Luna", "file": "luna.svg", "color": "#5C6BC0" },
+    { "id": "mascota", "label": "Mascota", "file": "mascota.svg", "color": "#8D6E63" },
+    { "id": "default", "label": "Genérico", "file": "default.svg", "color": "#9AA0A6" }
+  ],
+  "accounts": [
+    { "id": "valentina-rojas", "name": "Valentina Rojas", "role": "propietario", "unit": "Depto. 301", "defaultAvatar": "propietario" },
+    { "id": "maria-garcia", "name": "María García", "role": "administrador", "unit": "Oficina", "defaultAvatar": "administrador" },
+    { "id": "carlos-rodriguez", "name": "Carlos Rodríguez", "role": "propietario", "unit": "Apt. 102", "defaultAvatar": "propietario" },
+    { "id": "ana-martinez", "name": "Ana Martínez", "role": "junta", "unit": "Apt. 205", "defaultAvatar": "junta" },
+    { "id": "luis-hernandez", "name": "Luis Hernández", "role": "residente", "unit": "Apt. 408", "defaultAvatar": "residente" }
+  ],
+  "demoUsers": [
+    { "slug": "maria-garcia", "name": "María García", "file": "maria-garcia.svg", "role": "administrador", "color": "#4285F4" },
+    { "slug": "carlos-rodriguez", "name": "Carlos Rodríguez", "file": "carlos-rodriguez.svg", "role": "propietario", "color": "#EA4335" },
+    { "slug": "ana-martinez", "name": "Ana Martínez", "file": "ana-martinez.svg", "role": "junta", "color": "#FBBC04" },
+    { "slug": "luis-hernandez", "name": "Luis Hernández", "file": "luis-hernandez.svg", "role": "residente", "color": "#34A853" },
+    { "slug": "patricia-lopez", "name": "Patricia López", "file": "patricia-lopez.svg", "role": "inquilino", "color": "#9C27B0" },
+    { "slug": "roberto-sanchez", "name": "Roberto Sánchez", "file": "roberto-sanchez.svg", "role": "conserje", "color": "#00ACC1" },
+    { "slug": "elena-torres", "name": "Elena Torres", "file": "elena-torres.svg", "role": "vigilante", "color": "#E91E63" },
+    { "slug": "miguel-diaz", "name": "Miguel Díaz", "file": "miguel-diaz.svg", "role": "proveedor", "color": "#FF6D00" }
+  ]
+}

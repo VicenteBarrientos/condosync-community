@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Junta directiva">
+  <circle cx="64" cy="64" r="64" fill="#7B1FA2"/>
+  <path fill="#FFFFFF" d="M44 88V56l20-12 20 12v32H44zm8-28v20h8V60h-8zm16 0v20h8V60h-8zm16 0v20h8V60h-8z"/>
+  <path fill="#FFFFFF" d="M58 44h12v8H58z"/>
+</svg>

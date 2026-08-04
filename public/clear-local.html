@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="cache-control" content="no-store" />
+    <title>Limpiando CondoSync local</title>
+    <style>
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background: #f9fafb;
+        color: #111827;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(90vw, 28rem);
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        background: #fff;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      p {
+        margin: 0.75rem 0 0;
+        color: #4b5563;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Limpiando estado local</h1>
+      <p>CondoSync se abrira de nuevo en unos segundos.</p>
+    </main>
+    <script>
+      (async function () {
+        try {
+          if ("serviceWorker" in navigator) {
+            var registrations = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(registrations.map(function (registration) {
+              return registration.unregister();
+            }));
+          }
+
+          if ("caches" in window) {
+            var cacheNames = await caches.keys();
+            await Promise.all(cacheNames.map(function (cacheName) {
+              return caches.delete(cacheName);
+            }));
+          }
+
+          try {
+            localStorage.clear();
+            sessionStorage.clear();
+          } catch (error) {}
+
+          document.cookie.split(";").forEach(function (cookie) {
+            var name = cookie.split("=")[0].trim();
+            if (!name) return;
+            document.cookie = name + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax";
+            document.cookie = name + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax; Secure";
+          });
+        } finally {
+          window.location.replace("/login?local-clean=" + Date.now());
+        }
+      })();
+    </script>
+  </body>
+</html>

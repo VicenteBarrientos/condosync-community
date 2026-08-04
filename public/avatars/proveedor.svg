@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Proveedor">
+  <circle cx="64" cy="64" r="64" fill="#5F6368"/>
+  <path fill="#FFFFFF" d="M40 52h48l-8 36H48L40 52zm6 8l4 20h28l4-20H46z"/>
+  <path fill="#FFFFFF" d="M52 40h24v8H52z"/>
+  <circle cx="52" cy="92" r="4" fill="#FFFFFF"/>
+  <circle cx="76" cy="92" r="4" fill="#FFFFFF"/>
+</svg>

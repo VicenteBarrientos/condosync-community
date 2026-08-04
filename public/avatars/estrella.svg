@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Estrella">
+  <circle cx="64" cy="64" r="64" fill="#FDD835"/>
+  <path fill="#FFFFFF" d="M64 36l8.2 16.6 18.4 2.7-13.3 13 3.1 18.3L64 78.8 49.6 86.6l3.1-18.3-13.3-13 18.4-2.7L64 36z"/>
+</svg>

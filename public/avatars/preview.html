@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CondoSync — Avatares de perfil</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f8f9fa;
+      color: #202124;
+      padding: 2rem;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    p.sub { color: #5f6368; margin-bottom: 2rem; }
+    h2 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #5f6368;
+      margin: 2rem 0 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      transition: box-shadow .2s;
+    }
+    .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+    .card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 0.75rem;
+    }
+    .card .name { font-size: 0.875rem; font-weight: 500; }
+    .card .meta { font-size: 0.75rem; color: #5f6368; margin-top: 0.25rem; }
+    .chrome-demo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      margin-bottom: 2rem;
+    }
+    .chrome-demo img { width: 48px; height: 48px; border-radius: 50%; }
+    .chrome-demo .accounts { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .chrome-demo .account {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 24px;
+      background: #f1f3f4;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .chrome-demo .account:hover { background: #e8eaed; }
+    .chrome-demo .account img { width: 32px; height: 32px; }
+  </style>
+</head>
+<body>
+  <h1>Avatares de perfil — CondoSync</h1>
+  <p class="sub">Estilo similar a los perfiles de Chrome: círculos con color, icono o iniciales.</p>
+
+  <div class="chrome-demo">
+    <span style="font-size:0.875rem;color:#5f6368;white-space:nowrap">Selector de cuenta:</span>
+    <div class="accounts" id="account-picker"></div>
+  </div>
+
+  <h2>Por rol del sistema</h2>
+  <div class="grid" id="roles"></div>
+
+  <h2>Cuentas de demostración</h2>
+  <div class="grid" id="users"></div>
+
+  <script>
+    const manifest = {
+      roles: {
+        admin: { file: "admin.svg", label: "Administrador del sistema" },
+        administrador: { file: "administrador.svg", label: "Administrador de condominio" },
+        propietario: { file: "propietario.svg", label: "Propietario" },
+        residente: { file: "residente.svg", label: "Residente" },
+        inquilino: { file: "inquilino.svg", label: "Inquilino" },
+        junta: { file: "junta.svg", label: "Junta directiva" },
+        conserje: { file: "conserje.svg", label: "Conserje" },
+        proveedor: { file: "proveedor.svg", label: "Proveedor" },
+        vigilante: { file: "vigilante.svg", label: "Vigilante" },
+        default: { file: "default.svg", label: "Usuario genérico" }
+      },
+      demoUsers: [
+        { slug: "maria-garcia", name: "María García", file: "maria-garcia.svg", role: "administrador" },
+        { slug: "carlos-rodriguez", name: "Carlos Rodríguez", file: "carlos-rodriguez.svg", role: "propietario" },
+        { slug: "ana-martinez", name: "Ana Martínez", file: "ana-martinez.svg", role: "junta" },
+        { slug: "luis-hernandez", name: "Luis Hernández", file: "luis-hernandez.svg", role: "residente" },
+        { slug: "patricia-lopez", name: "Patricia López", file: "patricia-lopez.svg", role: "inquilino" },
+        { slug: "roberto-sanchez", name: "Roberto Sánchez", file: "roberto-sanchez.svg", role: "conserje" },
+        { slug: "elena-torres", name: "Elena Torres", file: "elena-torres.svg", role: "vigilante" },
+        { slug: "miguel-diaz", name: "Miguel Díaz", file: "miguel-diaz.svg", role: "proveedor" }
+      ]
+    };
+
+    function card(file, name, meta) {
+      return `<div class="card">
+        <img src="${file}" alt="${name}" />
+        <div class="name">${name}</div>
+        <div class="meta">${meta}</div>
+      </div>`;
+    }
+
+    document.getElementById("roles").innerHTML = Object.entries(manifest.roles)
+      .map(([key, r]) => card(r.file, r.label, key))
+      .join("");
+
+    document.getElementById("users").innerHTML = manifest.demoUsers
+      .map(u => card(u.file, u.name, u.role))
+      .join("");
+
+    document.getElementById("account-picker").innerHTML = manifest.demoUsers
+      .map(u => `<div class="account" title="${u.role}">
+        <img src="${u.file}" alt="" />
+        <span>${u.name}</span>
+      </div>`)
+      .join("");
+  </script>
+</body>
+</html>

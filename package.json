@@ -1,0 +1,84 @@
+{
+  "name": "condosync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestión open source de gastos comunes para condominios en Chile.",
+  "license": "AGPL-3.0-only",
+  "author": "CondoSync contributors",
+  "homepage": "https://github.com/VicenteBarrientos/condosync-community#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VicenteBarrientos/condosync-community.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VicenteBarrientos/condosync-community/issues"
+  },
+  "keywords": [
+    "condominios",
+    "gastos-comunes",
+    "chile",
+    "nextjs",
+    "prisma"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "npm@11.6.1",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "vercel-build": "prisma migrate deploy && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --require ./scripts/test-register.cjs --test \"tests/*.test.ts\"",
+    "check": "npx prisma validate && npm run lint && npm test && npm run verificar:formula && npm run build",
+    "seed": "ts-node --skip-project prisma/seed.ts",
+    "verificar:formula": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true}\" scripts/verificar-formula.ts",
+    "verificar:ia-import-periodos": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true,\\\"moduleResolution\\\":\\\"node\\\"}\" scripts/verificar-ia-import-periodos.ts",
+    "verificar:colillas": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true,\\\"moduleResolution\\\":\\\"node\\\"}\" scripts/verificar-colillas.ts",
+    "triage:importer-fixtures": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true,\\\"moduleResolution\\\":\\\"node\\\"}\" scripts/triage-importer-fixtures.ts",
+    "verificar:ollama": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true,\\\"moduleResolution\\\":\\\"node\\\"}\" scripts/probar-ollama.ts",
+    "evaluar:importador-local": "ts-node --skip-project --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"esModuleInterop\\\":true,\\\"moduleResolution\\\":\\\"node\\\"}\" scripts/evaluar-importador-local.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^3.0.84",
+    "@auth/prisma-adapter": "^2.11.3",
+    "@neondatabase/serverless": "^1.1.0",
+    "@prisma/adapter-neon": "^7.9.1",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
+    "@vercel/blob": "^2.5.0",
+    "@vercel/oidc": "^3.2.0",
+    "ai": "^6.0.224",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.4.2",
+    "lucide-react": "^1.24.0",
+    "mercadopago": "^3.2.0",
+    "next": "16.3.0",
+    "next-auth": "^4.24.15",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.22.0",
+    "prisma": "^7.9.1",
+    "qrcode": "^1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "resend": "^6.16.0",
+    "tailwind-merge": "^3.6.0",
+    "transbank-sdk": "^6.1.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/pg": "^8.20.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.0",
+    "tailwindcss": "^4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5"
+  }
+}
